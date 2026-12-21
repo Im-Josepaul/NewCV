@@ -1,0 +1,130 @@
+---
+const projects = [
+  {
+    href: undefined,
+    target: undefined,
+    icon: "bx bx-server",
+    title: "Findr – On-Demand Gig Worker Platform",
+    meta: "NestJS, TypeScript, PostgreSQL, Drizzle ORM, Raspberry Pi",
+    bullets: [
+      "Built the backend service in NestJS to pair gig workers (electricians, plumbers) with local clients.",
+      "Implemented schema migrations and relational data queries using Drizzle ORM and PostgreSQL.",
+      "Deployed and self-hosted the production backend directly on a Raspberry Pi.",
+    ],
+    colClass: "col-lg-4 col-md-6 d-flex align-items-stretch",
+  },
+  {
+    href: undefined,
+    target: undefined,
+    icon: "bx bx-donate-heart",
+    title: "TruDo – True Donations",
+    meta: "Sep 2024 – Mar 2025 | HTML, CSS, JavaScript, React.js",
+    bullets: [
+      "Built a blockchain-powered donation platform promoting transparency and trust in charitable giving.",
+      "Enabled on-chain verification of donations using Ethereum smart contracts to eliminate intermediaries.",
+      "Delivered a clean, responsive UI with smooth navigation and wallet connectivity.",
+    ],
+    colClass: "col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-md-0",
+  },
+  {
+    href: "https://shopease-ruddy.vercel.app/",
+    target: "_blank",
+    icon: "bx bxl-shopify",
+    title: "ShopEase – Location-Based Shopping App",
+    meta: "Jan 2024 – Jul 2024 | React.js, Node.js, SQL, Geolocation APIs",
+    bullets: [
+      "Designed responsive layouts and integrated the Google Maps API for real-time store data.",
+      "Reduced page load time by 40% through optimized queries and caching.",
+      "Improved SEO ranking through meta tag optimization and schema integration.",
+    ],
+    colClass: "col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-lg-0",
+  },
+  {
+    href: undefined,
+    target: undefined,
+    icon: "bx bx-bot",
+    title: "Local AI Agent Coding Environment",
+    meta: "Qwen2.5-Coder 7B, Hermes Agent, Docker, Linux",
+    bullets: [
+      "Deployed a local Qwen2.5-Coder 7B parameter LLM interfaced with Hermes Agent for assisted coding tasks.",
+      "Containerized model and agent services across isolated Docker containers for a private, reproducible setup.",
+    ],
+    colClass: "col-lg-4 col-md-6 d-flex align-items-stretch mt-4",
+  },
+  {
+    href: undefined,
+    target: undefined,
+    icon: "bx bx-book-open",
+    title: "Publication – ICRCET",
+    meta: "Mar 2025",
+    bullets: [
+      "Decentralized Crowdfunding Using NFTs and Blockchain to Enhance Security and Trust.",
+    ],
+    colClass: "col-lg-4 col-md-6 d-flex align-items-stretch mt-4",
+  },
+  {
+    href: undefined,
+    target: undefined,
+    icon: "bx bx-trophy",
+    title: "Leadership & Hackathons",
+    meta: "W3Forge | GDSC | HackAthena'25",
+    bullets: [
+      "Organized 5 blockchain development events with 150+ attendees as W3Forge Lead.",
+      "Directed a 10-member GDSC team delivering workshops for 100+ participants.",
+      "Led HackAthena'25 (100+ participants) as Joint Convenor.",
+    ],
+    colClass: "col-lg-4 col-md-6 d-flex align-items-stretch mt-4",
+  },
+];
+---
+
+<!-- ======= projects Section ======= -->
+<section id="projects" class="projects">
+  <div class="container">
+
+    <div class="section-title">
+      <h2>Projects</h2>
+      <p>Projects &amp; Achievements</p>
+    </div>
+
+    <div class="row">
+      {projects.map((project) => (
+        <div class={project.colClass}>
+          {project.href ? (
+            <a
+              href={project.href}
+              target={project.target}
+              rel={project.target === "_blank" ? "noopener noreferrer" : undefined}
+              class="d-flex w-100"
+              style="color: #fff;"
+            >
+              <div class="icon-box w-100">
+                <div class="icon"><i class={project.icon}></i></div>
+                <h4>{project.title}</h4>
+                <p class="fst-italic mb-3">{project.meta}</p>
+                <ul class="text-start small mb-0 ps-3">
+                  {project.bullets.map((bullet) => (
+                    <li class="mb-1">{bullet}</li>
+                  ))}
+                </ul>
+              </div>
+            </a>
+          ) : (
+            <div class="icon-box w-100">
+              <div class="icon"><i class={project.icon}></i></div>
+              <h4>{project.title}</h4>
+              <p class="fst-italic mb-3">{project.meta}</p>
+              <ul class="text-start small mb-0 ps-3">
+                {project.bullets.map((bullet) => (
+                  <li class="mb-1">{bullet}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+
+  </div>
+</section>
+<!-- End Projects Section -->

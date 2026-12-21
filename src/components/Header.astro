@@ -1,0 +1,54 @@
+---
+const name = "Jose Paul Jenson";
+const typedItems = "Software Engineer, Full-Stack Developer, Web3 Developer, AI Builder";
+
+const navLinks = [
+  { href: "#header", label: "Home", active: true },
+  { href: "#about", label: "About", active: false },
+  { href: "#resume", label: "Resume", active: false },
+  { href: "#projects", label: "Projects", active: false },
+  { href: "#contact", label: "Contact", active: false },
+];
+
+const socialLinks = [
+  {
+    href: "https://github.com/Im-Josepaul",
+    className: "github",
+    icon: "bi bi-github",
+  },
+  {
+    href: "https://www.linkedin.com/in/jose-paul-jenson-1172b1228",
+    className: "linkedin",
+    icon: "bi bi-linkedin",
+  },
+];
+---
+
+<!-- ======= Header ======= -->
+<header id="header">
+  <div class="container">
+
+    <h1><a href="/">{name}</a></h1>
+    <p>I'm a <span class="typed" data-typed-items={typedItems}></span></p>
+    <nav id="navbar" class="navbar">
+      <ul>
+        {navLinks.map((link) => (
+          <li>
+            <a class:list={["nav-link", { active: link.active }]} href={link.href}>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav><!-- .navbar -->
+
+    <div class="social-links">
+      {socialLinks.map((social) => (
+        <a href={social.href} target="_blank" rel="noopener noreferrer" class={social.className}>
+          <i class={social.icon}></i>
+        </a>
+      ))}
+    </div>
+
+  </div>
+</header><!-- End Header -->
