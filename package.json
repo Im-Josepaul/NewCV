@@ -2,10 +2,19 @@
   "name": "newcv",
   "version": "1.0.0",
   "description": "My CV website",
+  "type": "module",
   "main": "index.js",
   "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "Jose Paul Jenson",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "astro": "^7.5.2"
+  }
 }
