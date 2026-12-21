@@ -6,7 +6,7 @@ Welcome to my personal portfolio website!
 
 You can visit the live website [here](https://im-josepaul.github.io/NewCV/).
 
-> **Migration Notice:** This website has been migrated from static HTML to **[Astro.js](https://astro.build/)**. The original styling, layout, and interactive behavior are preserved, while the page content has been split into modular Astro components so it can easily be wired to a backend server later.
+> **Architecture:** Migrated from static HTML to **Astro.js (SSR)** powered by an **Express + PostgreSQL + Drizzle ORM** backend API. The exact same codebase runs on a **Raspberry Pi 2 Model B** (tuned local PostgreSQL or managed free tier) and on cloud platforms like **Railway / Render / Neon** simply by changing environment variables.
 
 ## Overview
 
@@ -14,64 +14,119 @@ You can visit the live website [here](https://im-josepaul.github.io/NewCV/).
 - **About**: Bio, education snapshot, key counters, categorized skills, and tech stack overview.
 - **Resume**: Professional summary, work experience, education, leadership experience, certifications, and publication.
 - **Projects**: Highlights of featured projects, publication, and leadership achievements.
-- **Contact**: Location, social profiles, and contact form.
+- **Contact**: Location, social profiles, and contact form persisted to PostgreSQL (with a pluggable notification hook in `server/mailer.js` for future Gmail token integration).
 
 ## Technologies Used
 
-- **Framework**: [Astro.js](https://astro.build/)
-- **Styling & UI**: Bootstrap 5, Bootstrap Icons, Boxicons, Remixicon, custom CSS
-- **Interactivity**: Typed.js, PureCounter, Waypoints, Swiper, GLightbox, Isotope, vanilla JavaScript
+- **Frontend**: [Astro.js](https://astro.build/) (SSR via `@astrojs/node`), Bootstrap 5, Bootstrap Icons, Boxicons, Remixicon, Typed.js, PureCounter, Waypoints, Swiper, GLightbox, Isotope
+- **Backend**: Express.js, `zod`, `cors`, `express-rate-limit`
+- **Database**: PostgreSQL with [Drizzle ORM](https://orm.drizzle.team/) and pure-JS `node-postgres` (`pg`) — zero native ARMv7 compilation required
 
 ## Project Structure
 
 ```text
+├── database/
+│   ├── db/
+│   │   ├── index.js     # PostgreSQL pool & Drizzle client
+│   │   ├── schema.js    # Relational + jsonb schema for all portfolio sections
+│   │   └── seed.js      # Idempotent seed script with current site data
+│   ├── drizzle/         # Generated SQL migrations
+│   └── postgres/
+│       └── postgresql-pi.conf  # Lightweight Postgres config for 1 GB Pi 2 Model B
 ├── public/
 │   └── assets/          # Static CSS, JS, images, and vendor libraries
+├── server/
+│   ├── auth.js          # Timing-safe ADMIN_API_KEY middleware for /api/admin/*
+│   ├── crud.js          # Reusable CRUD + reorder router for admin endpoints
+│   ├── mailer.js        # Contact form email notification stub
+│   └── validation.js    # Zod schemas & safe URL validation
 ├── src/
-│   ├── components/      # Header, About, Resume, Projects, Contact
+│   ├── components/      # Prop-driven Header, About, Resume, Projects, Contact
 │   ├── layouts/         # Base HTML layout and asset includes
-│   └── pages/           # index.astro entry page
-├── astro.config.mjs     # Astro configuration (host: true, port: 4321)
-├── index.js             # Express server stub for future backend integration
-├── package.json
-└── tsconfig.json
+│   ├── lib/
+│   │   └── portfolio.ts # Live API fetcher with last-good snapshot fallback
+│   └── pages/
+│       ├── index.astro  # SSR page fetching live portfolio data
+│       └── api/
+│           └── contact.ts # Same-origin proxy to backend POST /api/contact
+├── astro.config.mjs     # Astro SSR config (standalone Node adapter)
+├── docker-compose.yml   # Optional local / Pi PostgreSQL container
+├── drizzle.config.js    # Drizzle Kit config
+├── index.js             # Express backend API entry point
+└── .env.example         # Environment variable template
 ```
+
+## API Endpoints
+
+### Public
+- `GET /api/health` — Database connectivity & uptime check
+- `GET /api/portfolio` — Visible portfolio data (excludes `contact_messages` and hidden rows)
+- `POST /api/contact` — Validates & saves a contact message to PostgreSQL (rate-limited; triggers `server/mailer.js` hook)
+
+### Authenticated Admin (`/api/admin/*`)
+Protected by `ADMIN_API_KEY` (`Authorization: Bearer <key>` or `X-Admin-Token: <key>`). Fails closed with `503` if `ADMIN_API_KEY` is not set. Ready for a separate Admin CRUD website:
+- `GET /api/admin/portfolio` — Full portfolio including hidden rows
+- `GET /api/admin/profile`, `PATCH /api/admin/profile`
+- Full CRUD + reorder (`GET`, `GET /:id`, `POST`, `PATCH /reorder`, `PATCH /:id`, `DELETE /:id`) on:
+  - `/api/admin/about-info`
+  - `/api/admin/social-links`
+  - `/api/admin/counters`
+  - `/api/admin/skill-bars`
+  - `/api/admin/skill-groups`
+  - `/api/admin/tech-focus`
+  - `/api/admin/resume-entries`
+  - `/api/admin/projects`
+- Contact inbox: `GET /api/admin/contact-messages`, `PATCH /api/admin/contact-messages/:id`, `DELETE /api/admin/contact-messages/:id`
 
 ## Getting Started
 
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) (v22 or newer recommended)
-- `npm`
+- PostgreSQL (local, Docker, Neon, Supabase, or Railway)
 
-### 1. Install Dependencies
+### 1. Install Dependencies & Configure Env
 
 ```bash
 npm install
+cp .env.example .env
+# Edit .env with your DATABASE_URL and a strong ADMIN_API_KEY
 ```
 
-### 2. Run in Developer Mode
-
-Start the Astro development server with live reload:
+### 2. Start PostgreSQL (Optional via Docker)
 
 ```bash
+docker compose up -d postgres
+```
+
+### 3. Push Schema & Seed Initial Data
+
+```bash
+npm run db:push
+npm run db:seed
+```
+
+*(Alternatively, run `npm run db:generate` and `npm run db:migrate` to apply versioned SQL migrations from `database/drizzle/`.)*
+
+### 4. Run in Developer Mode
+
+Run the backend API server and Astro frontend in separate terminals:
+
+```bash
+# Terminal 1: Backend API server (http://localhost:3000)
+npm run api:dev
+
+# Terminal 2: Astro SSR dev server (http://localhost:4321)
 npm run dev
 ```
 
-Or specify the host and port explicitly:
+Or specify host and port for Astro explicitly:
 
 ```bash
 npm run dev -- --host 0.0.0.0 --port 4321
 ```
 
-Once running, open:
-
-- **Local:** `http://localhost:4321`
-- **Network:** `http://<your-local-ip>:4321`
-
-#### Managing the Dev Server
-
-Astro manages the dev server in the background:
+#### Managing the Astro Dev Server
 
 ```bash
 npx astro dev status   # Check if the dev server is running
@@ -79,21 +134,15 @@ npx astro dev logs     # View dev server logs
 npx astro dev stop     # Stop the dev server
 ```
 
-### 3. Build for Production
-
-Generate the static production build in `dist/`:
+### 5. Build & Run for Production
 
 ```bash
 npm run build
+npm run api:start   # Starts Express backend on PORT (default 3000)
+npm start           # Starts Astro SSR server (node ./dist/server/entry.mjs)
 ```
 
-### 4. Preview the Production Build
-
-Serve the built `dist/` folder locally to verify it before deploying:
-
-```bash
-npm run preview
-```
+> **Raspberry Pi 2 Model B tip:** Build `dist/` on your laptop and copy it to the Pi instead of running `npm run build` on 1 GB RAM. Use `API_BASE_URL=http://127.0.0.1:3000` when both run on the same machine, or switch `DATABASE_URL` to Neon/Supabase/Railway for zero-code cloud failover.
 
 ## Contributing
 

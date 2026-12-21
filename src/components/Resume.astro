@@ -1,77 +1,21 @@
 ---
-const summary = {
-  title: "Jose Paul Jenson",
-  text: "Software Engineer with hands-on experience building scalable backend and full-stack systems using NestJS, Django, Node.js, and React. Delivered production-style applications including TruDo, a blockchain-based donation platform built on Ethereum smart contracts, and Findr, a gig-worker platform backend. Skilled in blockchain technologies, AI agents, MCP servers, and local LLM deployment. Focused on clean architecture, performance, and building reliable, secure, maintainable software.",
-  highlights: [
-    "Thrissur, Kerala",
-  ],
-};
+import type { SiteProfile, ResumeEntry } from "../lib/portfolio";
 
-const education = [
-  {
-    title: "BTech in Computer Science and Engineering",
-    period: "2021 – 2025",
-    institution: "Jyothi Engineering College, Thrissur",
-    description: "CGPA: 7.3",
-  },
-];
+interface Props {
+  profile: SiteProfile;
+  resumeEntries: ResumeEntry[];
+}
 
-const certifications = [
-  {
-    title: "The Complete Web Development Bootcamp",
-    issuer: "Udemy",
-    description:
-      "Covers HTML, CSS, JavaScript, Node.js, React, MongoDB, Git/GitHub, APIs, and deployment practices, with hands-on projects in frontend, backend, and database management.",
-  },
-  {
-    title: "Python Programming",
-    issuer: "Various Online Learning Platforms",
-    description:
-      "Covered Python fundamentals, OOP, data structures, and libraries for automation, data analysis, and web development.",
-  },
-];
+const { profile, resumeEntries } = Astro.props;
 
-const publications = [
-  {
-    title: "Decentralized Crowdfunding Using NFTs and Blockchain to Enhance Security and Trust",
-    period: "Mar 2025",
-    venue: "ICRCET",
-  },
-];
+const bySection = (type: ResumeEntry["sectionType"]) =>
+  resumeEntries.filter((entry) => entry.sectionType === type);
 
-const experience = [
-  {
-    title: "Software Engineer L1",
-    period: "Sep 2025 – Present",
-    organization: "Waib3 Technologies",
-    points: [
-      "Built full-stack systems with a focus on system design, scalability, and AI infrastructure.",
-      "Worked closely with the frontend team to efficiently integrate REST APIs.",
-      "Worked on ticketing systems and multi-tenant software architecture.",
-    ],
-  },
-];
-
-const leadership = [
-  {
-    title: "Lead – W3Forge",
-    points: [
-      "Organized 5 blockchain development events with 150+ attendees.",
-    ],
-  },
-  {
-    title: "Lead – GDSC",
-    points: [
-      "Directed a 10-member team delivering Python and web development workshops for 100+ participants.",
-    ],
-  },
-  {
-    title: "Joint Convenor – HackAthena'25",
-    points: [
-      "Led a flagship hackathon with 100+ participants, secured sponsorships, and ensured timely milestone completion.",
-    ],
-  },
-];
+const education = bySection("education");
+const certifications = bySection("certification");
+const publications = bySection("publication");
+const experience = bySection("experience");
+const leadership = bySection("leadership");
 ---
 
 <!-- ======= Resume Section ======= -->
@@ -87,70 +31,99 @@ const leadership = [
       <div class="col-lg-6">
         <h3 class="resume-title">Summary</h3>
         <div class="resume-item pb-0">
-          <h4>{summary.title}</h4>
-          <p><em>{summary.text}</em></p>
-          <ul>
-            {summary.highlights.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
+          <h4>{profile.name}</h4>
+          <p><em>{profile.resumeSummary}</em></p>
+          {profile.resumeHighlights.length > 0 && (
+            <ul>
+              {profile.resumeHighlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        <h3 class="resume-title">Education</h3>
-        {education.map((edu) => (
-          <div class="resume-item">
-            <h4>{edu.title}</h4>
-            <h5>{edu.period}</h5>
-            <p><em>{edu.institution}</em></p>
-            <p>{edu.description}</p>
-          </div>
-        ))}
+        {education.length > 0 && (
+          <>
+            <h3 class="resume-title">Education</h3>
+            {education.map((edu) => (
+              <div class="resume-item">
+                <h4>{edu.title}</h4>
+                {edu.period && <h5>{edu.period}</h5>}
+                <p><em>{edu.organization}</em></p>
+                {edu.description && <p>{edu.description}</p>}
+              </div>
+            ))}
+          </>
+        )}
 
-        <h3 class="resume-title">Certifications &amp; Training</h3>
-        {certifications.map((cert) => (
-          <div class="resume-item">
-            <h4>{cert.title}</h4>
-            <p><em>{cert.issuer}</em></p>
-            <p>{cert.description}</p>
-          </div>
-        ))}
+        {certifications.length > 0 && (
+          <>
+            <h3 class="resume-title">Certifications &amp; Training</h3>
+            {certifications.map((cert) => (
+              <div class="resume-item">
+                <h4>{cert.title}</h4>
+                {cert.period && <h5>{cert.period}</h5>}
+                <p><em>{cert.organization}</em></p>
+                {cert.description && <p>{cert.description}</p>}
+              </div>
+            ))}
+          </>
+        )}
 
-        <h3 class="resume-title">Publication</h3>
-        {publications.map((pub) => (
-          <div class="resume-item">
-            <h4>{pub.title}</h4>
-            <h5>{pub.period}</h5>
-            <p><em>{pub.venue}</em></p>
-          </div>
-        ))}
+        {publications.length > 0 && (
+          <>
+            <h3 class="resume-title">Publication</h3>
+            {publications.map((pub) => (
+              <div class="resume-item">
+                <h4>{pub.title}</h4>
+                {pub.period && <h5>{pub.period}</h5>}
+                <p><em>{pub.organization}</em></p>
+                {pub.description && <p>{pub.description}</p>}
+              </div>
+            ))}
+          </>
+        )}
       </div>
 
       <div class="col-lg-6">
-        <h3 class="resume-title">Work Experience</h3>
-        {experience.map((exp) => (
-          <div class="resume-item">
-            <h4>{exp.title}</h4>
-            <h5>{exp.period}</h5>
-            <p><em>{exp.organization}</em></p>
-            <ul>
-              {exp.points.map((point) => (
-                <li>{point}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {experience.length > 0 && (
+          <>
+            <h3 class="resume-title">Work Experience</h3>
+            {experience.map((exp) => (
+              <div class="resume-item">
+                <h4>{exp.title}</h4>
+                {exp.period && <h5>{exp.period}</h5>}
+                <p><em>{exp.organization}</em></p>
+                {exp.bullets.length > 0 && (
+                  <ul>
+                    {exp.bullets.map((point) => (
+                      <li>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </>
+        )}
 
-        <h3 class="resume-title">Leadership Experience</h3>
-        {leadership.map((role) => (
-          <div class="resume-item">
-            <h4>{role.title}</h4>
-            <ul>
-              {role.points.map((point) => (
-                <li>{point}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {leadership.length > 0 && (
+          <>
+            <h3 class="resume-title">Leadership Experience</h3>
+            {leadership.map((role) => (
+              <div class="resume-item">
+                <h4>{role.title}</h4>
+                {role.period && <h5>{role.period}</h5>}
+                {role.bullets.length > 0 && (
+                  <ul>
+                    {role.bullets.map((point) => (
+                      <li>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </>
+        )}
       </div>
     </div>
 

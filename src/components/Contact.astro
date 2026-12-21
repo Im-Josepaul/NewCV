@@ -1,18 +1,13 @@
 ---
-const location = "Thrissur, Kerala";
+import type { SocialLink } from "../lib/portfolio";
 
-const socialLinks = [
-  {
-    href: "https://github.com/Im-Josepaul",
-    className: "github",
-    icon: "bi bi-github",
-  },
-  {
-    href: "https://www.linkedin.com/in/jose-paul-jenson-1172b1228",
-    className: "linkedin",
-    icon: "bi bi-linkedin",
-  },
-];
+interface Props {
+  location: string;
+  socialLinks: SocialLink[];
+}
+
+const { location, socialLinks } = Astro.props;
+const contactSocialLinks = socialLinks.filter((link) => link.showInContact);
 ---
 
 <!-- ======= Contact Section ======= -->
@@ -39,9 +34,9 @@ const socialLinks = [
           <i class="bx bx-share-alt"></i>
           <h3>Social Profiles</h3>
           <div class="social-links">
-            {socialLinks.map((social) => (
-              <a href={social.href} target="_blank" rel="noopener noreferrer" class={social.className}>
-                <i class={social.icon}></i>
+            {contactSocialLinks.map((social) => (
+              <a href={social.url} target="_blank" rel="noopener noreferrer" class={social.platform}>
+                <i class={social.iconClass}></i>
               </a>
             ))}
           </div>
@@ -50,7 +45,7 @@ const socialLinks = [
 
     </div>
 
-    <form action="forms/contact.php" method="post" role="form" class="php-email-form mt-4">
+    <form id="contact-form" action="/api/contact" method="post" role="form" class="php-email-form mt-4">
       <div class="row">
         <div class="col-md-6 form-group">
           <input type="text" name="name" class="form-control" id="name" placeholder="Your Name" required />
@@ -75,3 +70,63 @@ const socialLinks = [
 
   </div>
 </section><!-- End Contact Section -->
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById("contact-form");
+    if (!form) return;
+
+    const loadingEl = form.querySelector(".loading");
+    const errorEl = form.querySelector(".error-message");
+    const sentEl = form.querySelector(".sent-message");
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      loadingEl.classList.add("d-block");
+      errorEl.classList.remove("d-block");
+      sentEl.classList.remove("d-block");
+      if (submitBtn) submitBtn.disabled = true;
+
+      const formData = new FormData(form);
+      const payload = {
+        name: String(formData.get("name") || "").trim(),
+        email: String(formData.get("email") || "").trim(),
+        subject: String(formData.get("subject") || "").trim(),
+        message: String(formData.get("message") || "").trim(),
+      };
+
+      try {
+        const res = await fetch(form.getAttribute("action") || "/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        loadingEl.classList.remove("d-block");
+
+        if (!res.ok) {
+          const detailText = Array.isArray(data.details)
+            ? data.details.map((d) => d.message).join(" ")
+            : "";
+          errorEl.textContent =
+            detailText || data.error || "Unable to send your message. Please try again.";
+          errorEl.classList.add("d-block");
+          return;
+        }
+
+        sentEl.textContent = data.message || "Your message has been sent. Thank you!";
+        sentEl.classList.add("d-block");
+        form.reset();
+      } catch {
+        loadingEl.classList.remove("d-block");
+        errorEl.textContent = "Network error. Please check your connection and try again.";
+        errorEl.classList.add("d-block");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  })();
+</script>

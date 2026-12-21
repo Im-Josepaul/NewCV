@@ -1,6 +1,13 @@
 ---
-const name = "Jose Paul Jenson";
-const typedItems = "Software Engineer, Full-Stack Developer, Web3 Developer, AI Builder";
+import type { SocialLink } from "../lib/portfolio";
+
+interface Props {
+  name: string;
+  typedItems: string[];
+  socialLinks: SocialLink[];
+}
+
+const { name, typedItems, socialLinks } = Astro.props;
 
 const navLinks = [
   { href: "#header", label: "Home", active: true },
@@ -10,18 +17,7 @@ const navLinks = [
   { href: "#contact", label: "Contact", active: false },
 ];
 
-const socialLinks = [
-  {
-    href: "https://github.com/Im-Josepaul",
-    className: "github",
-    icon: "bi bi-github",
-  },
-  {
-    href: "https://www.linkedin.com/in/jose-paul-jenson-1172b1228",
-    className: "linkedin",
-    icon: "bi bi-linkedin",
-  },
-];
+const headerSocialLinks = socialLinks.filter((link) => link.showInHeader);
 ---
 
 <!-- ======= Header ======= -->
@@ -29,7 +25,7 @@ const socialLinks = [
   <div class="container">
 
     <h1><a href="/">{name}</a></h1>
-    <p>I'm a <span class="typed" data-typed-items={typedItems}></span></p>
+    <p>I'm a <span class="typed" data-typed-items={typedItems.join(", ")}></span></p>
     <nav id="navbar" class="navbar">
       <ul>
         {navLinks.map((link) => (
@@ -43,9 +39,9 @@ const socialLinks = [
     </nav><!-- .navbar -->
 
     <div class="social-links">
-      {socialLinks.map((social) => (
-        <a href={social.href} target="_blank" rel="noopener noreferrer" class={social.className}>
-          <i class={social.icon}></i>
+      {headerSocialLinks.map((social) => (
+        <a href={social.url} target="_blank" rel="noopener noreferrer" class={social.platform}>
+          <i class={social.iconClass}></i>
         </a>
       ))}
     </div>

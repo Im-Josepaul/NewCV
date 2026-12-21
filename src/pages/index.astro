@@ -5,16 +5,157 @@ import About from "../components/About.astro";
 import Resume from "../components/Resume.astro";
 import Projects from "../components/Projects.astro";
 import Contact from "../components/Contact.astro";
+import { fetchPortfolio } from "../lib/portfolio";
+
+const { data: portfolio } = await fetchPortfolio();
+
+if (!portfolio) {
+  Astro.response.status = 503;
+}
 ---
 
-<Layout
-  title="Jose Paul Jenson — Software Engineer"
-  description="Software Engineer with hands-on experience building scalable backend and full-stack systems using NestJS, Django, Node.js, and React."
-  keywords="Jose Paul Jenson, Software Engineer, Full-Stack Developer, Web3 Developer, NestJS, React, Django, Ethereum, AI Agents"
->
-  <Header />
-  <About />
-  <Resume />
-  <Projects />
-  <Contact />
-</Layout>
+{portfolio ? (
+  <Layout
+    title={portfolio.profile.siteTitle}
+    description={portfolio.profile.metaDescription}
+    keywords={portfolio.profile.metaKeywords}
+  >
+    <Header
+      name={portfolio.profile.name}
+      typedItems={portfolio.profile.typedItems}
+      socialLinks={portfolio.socialLinks}
+    />
+    <About
+      profile={portfolio.profile}
+      aboutInfo={portfolio.aboutInfo}
+      counters={portfolio.counters}
+      skillBars={portfolio.skillBars}
+      skillGroups={portfolio.skillGroups}
+      techFocusItems={portfolio.techFocusItems}
+    />
+    <Resume
+      profile={portfolio.profile}
+      resumeEntries={portfolio.resumeEntries}
+    />
+    <Projects projects={portfolio.projects} />
+    <Contact
+      location={portfolio.profile.location}
+      socialLinks={portfolio.socialLinks}
+    />
+  </Layout>
+) : (
+  <Layout title="Service Temporarily Unavailable">
+    <main class="error-screen">
+      <div class="error-card">
+        <div class="error-icon">
+          <i class="bi bi-cloud-slash"></i>
+        </div>
+
+        <div class="section-title error-heading">
+          <h2>Status 503</h2>
+          <p>Service Unavailable</p>
+        </div>
+
+        <p class="error-description">
+          The portfolio couldn't load live data from the backend API right now.
+          Please try again in a moment.
+        </p>
+
+        <div class="error-actions">
+          <a href="/" class="error-retry-btn">
+            <i class="bi bi-arrow-clockwise"></i>
+            <span>Try Again</span>
+          </a>
+        </div>
+      </div>
+    </main>
+  </Layout>
+)}
+
+<style>
+  .error-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .error-card {
+    width: 100%;
+    max-width: 560px;
+    background: rgba(0, 0, 0, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 3px solid #05acf5;
+    padding: 40px 36px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .error-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(5, 172, 245, 0.12);
+    border: 1px solid rgba(5, 172, 245, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .error-icon i {
+    font-size: 26px;
+    color: #05acf5;
+    line-height: 0;
+  }
+
+  .error-heading p {
+    font-size: 30px;
+    margin: -12px 0 12px 0;
+    line-height: 1.2;
+  }
+
+  .error-description {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 24px 0;
+  }
+
+  .error-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .error-retry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #05acf5;
+    color: #fff;
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 26px;
+    border-radius: 4px;
+    transition: background 0.3s ease;
+  }
+
+  .error-retry-btn:hover {
+    background: #15bb62;
+    color: #fff;
+  }
+
+  @media (max-width: 576px) {
+    .error-card {
+      padding: 28px 22px;
+    }
+
+    .error-heading p {
+      font-size: 24px;
+    }
+  }
+</style>
