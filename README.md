@@ -4,7 +4,7 @@
 
 Welcome to my personal portfolio website!
 
-You can visit the live website [here](https://im-josepaul.github.io/NewCV/).
+You can visit the live website [here](https://im-josepaul.vercel.app/).
 
 > **Migration Notice:** This website has been migrated from static HTML to **[Astro.js](https://astro.build/)**. The original styling, layout, and interactive behavior are preserved, while the page content has been split into modular Astro components so it can easily be wired to a backend server later.
 
